@@ -734,6 +734,79 @@ body:has(.admin-root) .app-content {
   background: var(--ui-secondary);
   font-size: 11px;
 }
+.admin-inline-status {
+  display: grid;
+  gap: 4px;
+  min-width: 132px;
+  max-width: 200px;
+}
+.admin-inline-status .form-error {
+  font-size: 11px;
+  line-height: 1.3;
+}
+.admin-inline-status[data-tone='positive'] select {
+  border-color: #b7e1c8;
+  background-color: #eefaf2;
+  color: #22653f;
+}
+.admin-inline-status[data-tone='warning'] select {
+  border-color: #f0d9a8;
+  background-color: #fdf6e7;
+  color: #8a5a12;
+}
+.admin-inline-status[data-tone='negative'] select {
+  border-color: #f3c2c2;
+  background-color: #fdf0f0;
+  color: #9b2c2c;
+}
+.admin-step-tracker {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 148px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-step-tracker li {
+  position: relative;
+  flex: 1 1 0;
+  height: 8px;
+}
+.admin-step-tracker li::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: var(--ui-border);
+}
+.admin-step-tracker li:first-child::before {
+  display: none;
+}
+.admin-step-tracker li::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: var(--ui-border);
+  box-shadow: 0 0 0 2px #fff;
+}
+.admin-step-tracker li[data-state='done']::before,
+.admin-step-tracker li[data-state='done']::after,
+.admin-step-tracker li[data-state='current']::before,
+.admin-step-tracker li[data-state='current']::after {
+  background: #286643;
+}
+.admin-step-tracker li[data-state='current']::after {
+  box-shadow: 0 0 0 3px rgba(40, 102, 67, 0.18);
+}
 .admin-orders-customer > a {
   color: var(--ui-primary);
   font-size: 12px;

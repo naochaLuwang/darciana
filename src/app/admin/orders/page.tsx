@@ -1,12 +1,6 @@
 import Link from 'next/link';
 import { Search } from 'lucide-react';
-import {
-  StatusBadge,
-  AdminHeading,
-  AdminNotice,
-  Pagination,
-  adminDate,
-} from '@/components/admin/common';
+import { AdminHeading, AdminNotice, Pagination, adminDate } from '@/components/admin/common';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -23,6 +17,7 @@ import { adminSession, type AdminOrder } from '@/lib/admin';
 import { money } from '@/lib/commerce';
 import { paymentLabel } from '@/lib/payment';
 import { OrderFiltersPanel } from '@/components/admin/order-filters-panel';
+import { OrderStatusSelect, PaymentStatusSelect } from '@/components/admin/order-inline-status';
 import { orderStatusLabel } from '@/lib/order-status';
 import {
   parseOrderFilters,
@@ -254,7 +249,7 @@ export default async function Orders({
               {tabs.map((tab) => (
                 <Link
                   key={tab.value}
-                  prefetch={false}
+                  prefetch={filters.tab === tab.value ? false : true}
                   href={orderFilterHref(filters, { tab: tab.value, status: '', page: 1 })}
                   aria-current={filters.tab === tab.value ? 'page' : undefined}
                   aria-label={`${tab.label}, ${tab.count} orders`}
@@ -298,14 +293,19 @@ export default async function Orders({
                         </a>
                       </TableCell>
                       <TableCell className="admin-orders-status">
-                        <StatusBadge status={order.status}>
-                          {orderStatusLabel(order.status)}
-                        </StatusBadge>
+                        <OrderStatusSelect
+                          key={`${order.id}:${order.status}`}
+                          id={order.id}
+                          status={order.status}
+                        />
                       </TableCell>
                       <TableCell className="admin-orders-payment">
-                        <StatusBadge status={order.payment_status}>
-                          {order.payment_status === 'paid' ? 'Paid' : 'Unpaid'}
-                        </StatusBadge>
+                        <PaymentStatusSelect
+                          key={`${order.id}:${order.payment_status}`}
+                          id={order.id}
+                          status={order.payment_status}
+                          updatedAt={order.payment_updated_at}
+                        />
                         <small>{paymentLabel(order.shipping.payment_mode)}</small>
                       </TableCell>
                       <TableCell className="admin-orders-total">

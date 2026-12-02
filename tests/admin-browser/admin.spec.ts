@@ -934,6 +934,40 @@ test('orders dashboard paginates without changing metrics and keeps filter choic
   await expect(table.getByRole('row')).toHaveCount(2);
 });
 
+test('orders change delivery and payment status directly from the dashboard', async ({
+  page,
+  context,
+  request,
+}) => {
+  await request.get('http://127.0.0.1:54329/__orders');
+  await signIn(context, OWNER);
+  await page.goto('/admin/orders');
+  const table = page.getByRole('table', { name: 'Order requests', exact: true });
+  const tabs = page.getByRole('navigation', { name: 'Order statuses' });
+  const tab = (name: string) => tabs.getByRole('link', { name: new RegExp(`^${name},`) });
+  const row = table.getByRole('row').filter({ hasText: '#11110001' });
+  const delivery = row.getByRole('combobox', { name: /Change delivery status/ });
+  await expect(delivery).toHaveValue('awaiting_confirmation');
+  await delivery.selectOption('processing');
+  await expect(tab('Pending').locator('span')).toHaveText('0');
+  await expect(page.getByRole('heading', { name: 'No orders match these filters' })).toBeVisible();
+  await expect(tab('Active').locator('span')).toHaveText('7');
+  await tab('Active').click();
+  const moved = table.getByRole('row').filter({ hasText: '#11110001' });
+  const payment = moved.getByRole('combobox', { name: /Change payment status/ });
+  await expect(payment).toHaveValue('unpaid');
+  await payment.selectOption('paid');
+  await expect(payment).toHaveValue('paid');
+  await page.goto('/admin/orders?tab=active');
+  const persisted = table.getByRole('row').filter({ hasText: '#11110001' });
+  await expect(persisted.getByRole('combobox', { name: /Change delivery status/ })).toHaveValue(
+    'processing',
+  );
+  await expect(persisted.getByRole('combobox', { name: /Change payment status/ })).toHaveValue(
+    'paid',
+  );
+});
+
 test('admin navigation and editor work on a phone', async ({ page, context }) => {
   await signIn(context, OWNER);
   await page.setViewportSize({ width: 390, height: 844 });
